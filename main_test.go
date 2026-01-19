@@ -1,6 +1,7 @@
 package main
 
 import (
+	"strings"
 	"testing"
 )
 
@@ -60,24 +61,26 @@ func TestStatusStyling(t *testing.T) {
 
 // stripAnsi removes ANSI escape codes from a string using a more robust method
 func stripAnsi(str string) string {
-	result := ""
+	var result strings.Builder
+	result.Grow(len(str)) // Pre-allocate capacity
 	i := 0
 	for i < len(str) {
-		if str[i] == '\x1b' && i+1 < len(str) && str[i+1] == '[' {
+		if i+1 < len(str) && str[i] == '\x1b' && str[i+1] == '[' {
 			// Skip ESC [ and everything until we hit a letter
 			i += 2
 			for i < len(str) {
 				ch := str[i]
-				i++
 				// CSI sequences end with a letter (A-Z, a-z)
 				if (ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z') {
+					i++
 					break
 				}
+				i++
 			}
 		} else {
-			result += string(str[i])
+			result.WriteByte(str[i])
 			i++
 		}
 	}
-	return result
+	return result.String()
 }
