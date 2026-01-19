@@ -78,7 +78,7 @@ func initialModel(hosts []string) model {
 	// Create table columns
 	columns := []table.Column{
 		{Title: "Host", Width: 25},
-		{Title: "Status", Width: 10},
+		{Title: "Status", Width: 15},
 		{Title: "Sent", Width: 6},
 		{Title: "Recv", Width: 6},
 		{Title: "Loss%", Width: 7},
@@ -175,6 +175,20 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	return m, cmd
 }
 
+// styleStatus applies appropriate styling to a status string
+func styleStatus(status string) string {
+	switch status {
+	case "UP":
+		return lipgloss.NewStyle().Foreground(lipgloss.Color("10")).Bold(true).Render("UP")
+	case "DOWN":
+		return lipgloss.NewStyle().Foreground(lipgloss.Color("9")).Bold(true).Render("DOWN")
+	case "ERROR":
+		return lipgloss.NewStyle().Foreground(lipgloss.Color("11")).Bold(true).Render("ERROR")
+	default:
+		return status
+	}
+}
+
 func (m *model) updateTable() {
 	rows := make([]table.Row, len(m.hosts))
 	
@@ -182,18 +196,7 @@ func (m *model) updateTable() {
 		hs.mu.RLock()
 		
 		// Color the status
-		status := hs.Status
-		var coloredStatus string
-		switch status {
-		case "UP":
-			coloredStatus = lipgloss.NewStyle().Foreground(lipgloss.Color("10")).Bold(true).Render("UP")
-		case "DOWN":
-			coloredStatus = lipgloss.NewStyle().Foreground(lipgloss.Color("9")).Bold(true).Render("DOWN")
-		case "ERROR":
-			coloredStatus = lipgloss.NewStyle().Foreground(lipgloss.Color("11")).Bold(true).Render("ERROR")
-		default:
-			coloredStatus = status
-		}
+		coloredStatus := styleStatus(hs.Status)
 		
 		sent := fmt.Sprintf("%d", hs.PacketsSent)
 		recv := fmt.Sprintf("%d", hs.PacketsRecv)
