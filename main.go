@@ -116,7 +116,13 @@ func initialModel(hosts []string) model {
 		BorderForeground(lipgloss.Color("240")).
 		BorderBottom(true).
 		Bold(true)
+	// Remove selection highlighting since this is a non-interactive display
+	// Set Selected to Cell style and remove any padding
+	s.Selected = s.Cell.UnsetPaddingLeft().UnsetPaddingRight()
 	t.SetStyles(s)
+	
+	// Set cursor to -1 to prevent cursor indicator from rendering
+	t.SetCursor(-1)
 
 	return model{
 		hosts: hostStats,
