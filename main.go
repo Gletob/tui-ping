@@ -70,15 +70,15 @@ func initialModel(hosts []string) model {
 
 	// Create table columns
 	columns := []table.Column{
-		{Title: "Host", Width: 30},
+		{Title: "Host", Width: 25},
 		{Title: "Status", Width: 10},
-		{Title: "Sent", Width: 8},
-		{Title: "Recv", Width: 8},
-		{Title: "Loss%", Width: 8},
-		{Title: "Last RTT", Width: 12},
-		{Title: "Avg RTT", Width: 12},
-		{Title: "Min RTT", Width: 12},
-		{Title: "Max RTT", Width: 12},
+		{Title: "Sent", Width: 6},
+		{Title: "Recv", Width: 6},
+		{Title: "Loss%", Width: 7},
+		{Title: "Last", Width: 10},
+		{Title: "Avg", Width: 10},
+		{Title: "Min", Width: 10},
+		{Title: "Max", Width: 10},
 	}
 
 	rows := make([]table.Row, len(hostStats))
@@ -255,7 +255,7 @@ func pingUpdater(host string, program *tea.Program) {
 		return
 	}
 	
-	pinger.SetPrivileged(false)
+	pinger.SetPrivileged(true)
 	pinger.Count = -1
 	pinger.Interval = time.Second
 	pinger.Timeout = time.Second * 10
@@ -270,23 +270,8 @@ func pingUpdater(host string, program *tea.Program) {
 	}
 	pinger.SetIPAddr(ipaddr)
 	
-	pinger.OnRecv = func(pkt *probing.Packet) {
-		stats := pinger.Statistics()
-		program.Send(pingUpdate{
-			host:        host,
-			status:      "UP",
-			packetsSent: stats.PacketsSent,
-			packetsRecv: stats.PacketsRecv,
-			packetLoss:  stats.PacketLoss,
-			minRtt:      stats.MinRtt,
-			maxRtt:      stats.MaxRtt,
-			avgRtt:      stats.AvgRtt,
-			lastRtt:     pkt.Rtt,
-		})
-	}
-	
-	// Check for timeouts
 	lastRecv := time.Now()
+	
 	pinger.OnRecv = func(pkt *probing.Packet) {
 		lastRecv = time.Now()
 		stats := pinger.Statistics()
@@ -303,28 +288,25 @@ func pingUpdater(host string, program *tea.Program) {
 		})
 	}
 	
-	// Monitor for DOWN status
-	go func() {
-		ticker := time.NewTicker(time.Second * 2)
-		defer ticker.Stop()
-		
-		for range ticker.C {
-			if time.Since(lastRecv) > time.Second*5 {
-				stats := pinger.Statistics()
-				program.Send(pingUpdate{
-					host:        host,
-					status:      "DOWN",
-					packetsSent: stats.PacketsSent,
-					packetsRecv: stats.PacketsRecv,
-					packetLoss:  stats.PacketLoss,
-					minRtt:      stats.MinRtt,
-					maxRtt:      stats.MaxRtt,
-					avgRtt:      stats.AvgRtt,
-				})
-			}
+	pinger.OnSend = func(pkt *probing.Packet) {
+		// Send update on each ping sent
+		stats := pinger.Statistics()
+		// Check if we haven't received in a while
+		if time.Since(lastRecv) > time.Second*3 && stats.PacketsSent > 0 {
+			program.Send(pingUpdate{
+				host:        host,
+				status:      "DOWN",
+				packetsSent: stats.PacketsSent,
+				packetsRecv: stats.PacketsRecv,
+				packetLoss:  stats.PacketLoss,
+				minRtt:      stats.MinRtt,
+				maxRtt:      stats.MaxRtt,
+				avgRtt:      stats.AvgRtt,
+			})
 		}
-	}()
+	}
 	
+	// Start pinger
 	pinger.Run()
 }
 

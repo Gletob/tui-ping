@@ -37,25 +37,27 @@ sudo mv tuiping /usr/local/bin/
 
 ## Usage
 
+**Note:** This application requires root/sudo privileges to send ICMP packets.
+
 ```bash
-tuiping <host1> [host2] [host3] ...
+sudo tuiping <host1> [host2] [host3] ...
 ```
 
 ### Examples
 
 Monitor a single host:
 ```bash
-tuiping 8.8.8.8
+sudo tuiping 8.8.8.8
 ```
 
 Monitor multiple hosts:
 ```bash
-tuiping 8.8.8.8 1.1.1.1 google.com
+sudo tuiping 8.8.8.8 1.1.1.1 google.com
 ```
 
 Monitor specific IP addresses:
 ```bash
-tuiping 10.250.0.1 10.250.3.4
+sudo tuiping 10.250.0.1 10.250.3.4
 ```
 
 ### Controls
@@ -74,7 +76,19 @@ Each host is pinged continuously (once per second), and the statistics are updat
 
 ## Permissions
 
-Note: On Linux, this application uses unprivileged UDP pings. If you encounter permission issues, you may need to run the application with appropriate network capabilities or as root.
+This application requires root/sudo privileges to send raw ICMP packets. The application uses privileged ICMP ping mode.
+
+To run without sudo every time, you can set the CAP_NET_RAW capability on the binary:
+
+```bash
+sudo setcap cap_net_raw+ep /path/to/tuiping
+```
+
+After setting capabilities, you can run the application without sudo:
+
+```bash
+./tuiping 8.8.8.8 1.1.1.1
+```
 
 ## License
 
