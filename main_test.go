@@ -65,17 +65,25 @@ func stripAnsi(str string) string {
 	result.Grow(len(str)) // Pre-allocate capacity
 	i := 0
 	for i < len(str) {
-		if i+1 < len(str) && str[i] == '\x1b' && str[i+1] == '[' {
-			// Skip ESC [ and everything until we hit a letter
-			i += 2
-			for i < len(str) {
-				ch := str[i]
-				// CSI sequences end with a letter (A-Z, a-z)
-				if (ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z') {
+		if str[i] == '\x1b' {
+			// Handle ESC sequences
+			i++
+			if i < len(str) {
+				if str[i] == '[' {
+					// CSI sequence: ESC [ ... letter
 					i++
-					break
+					for i < len(str) {
+						ch := str[i]
+						if (ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z') {
+							i++
+							break
+						}
+						i++
+					}
+				} else {
+					// Other ESC sequences (skip next char)
+					i++
 				}
-				i++
 			}
 		} else {
 			result.WriteByte(str[i])
