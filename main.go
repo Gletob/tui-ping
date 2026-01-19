@@ -116,6 +116,8 @@ func initialModel(hosts []string) model {
 		BorderForeground(lipgloss.Color("240")).
 		BorderBottom(true).
 		Bold(true)
+	// Remove selection highlighting since this is a non-interactive display
+	s.Selected = s.Cell
 	t.SetStyles(s)
 
 	return model{
