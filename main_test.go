@@ -6,7 +6,9 @@ import (
 )
 
 // TestStatusColumnWidth verifies that the Status column width is sufficient
-// to display all status values without truncation
+// to display all status values (UP, DOWN, ERROR, UNKNOWN) without truncation.
+// The minimum width of 15 accommodates the longest status "UNKNOWN" (7 chars)
+// plus additional space for ANSI color codes applied to styled statuses.
 func TestStatusColumnWidth(t *testing.T) {
 	// Create a test model to verify the column width
 	hosts := []string{"test.example.com"}
@@ -45,7 +47,7 @@ func TestStatusStyling(t *testing.T) {
 
 			// Verify that the styled status contains the expected text
 			// Strip ANSI codes to check the actual content
-			plainText := stripAnsi(styledStatus)
+			plainText := stripANSI(styledStatus)
 			if plainText != tt.expected {
 				t.Errorf("Expected plain text %q, got %q", tt.expected, plainText)
 			}
@@ -59,8 +61,8 @@ func TestStatusStyling(t *testing.T) {
 	}
 }
 
-// stripAnsi removes ANSI escape codes from a string using a more robust method
-func stripAnsi(str string) string {
+// stripANSI removes ANSI escape codes from a string using a more robust method
+func stripANSI(str string) string {
 	var result strings.Builder
 	result.Grow(len(str)) // Pre-allocate capacity
 	i := 0
