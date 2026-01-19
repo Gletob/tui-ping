@@ -14,6 +14,14 @@ import (
 	probing "github.com/prometheus-community/pro-bing"
 )
 
+const (
+	// Ping configuration constants
+	pingInterval      = time.Second      // How often to send pings
+	pingTimeout       = 10 * time.Second // Timeout for ping operations
+	downThreshold     = 3 * time.Second  // Time without response to mark as DOWN
+	tableUpdateRate   = time.Second      // How often to refresh the UI
+)
+
 // HostStats tracks statistics for a single host
 type HostStats struct {
 	Host         string
@@ -52,7 +60,7 @@ type pingUpdate struct {
 }
 
 func tickCmd() tea.Cmd {
-	return tea.Tick(time.Second, func(t time.Time) tea.Msg {
+	return tea.Tick(tableUpdateRate, func(t time.Time) tea.Msg {
 		return tickMsg(t)
 	})
 }
@@ -257,8 +265,8 @@ func pingUpdater(host string, program *tea.Program) {
 	
 	pinger.SetPrivileged(true)
 	pinger.Count = -1
-	pinger.Interval = time.Second
-	pinger.Timeout = time.Second * 10
+	pinger.Interval = pingInterval
+	pinger.Timeout = pingTimeout
 	
 	ipaddr, err := net.ResolveIPAddr("ip", host)
 	if err != nil {
@@ -292,7 +300,7 @@ func pingUpdater(host string, program *tea.Program) {
 		// Send update on each ping sent
 		stats := pinger.Statistics()
 		// Check if we haven't received in a while
-		if time.Since(lastRecv) > time.Second*3 && stats.PacketsSent > 0 {
+		if time.Since(lastRecv) > downThreshold && stats.PacketsSent > 0 {
 			program.Send(pingUpdate{
 				host:        host,
 				status:      "DOWN",
