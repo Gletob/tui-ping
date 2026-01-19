@@ -78,7 +78,7 @@ func initialModel(hosts []string) model {
 	// Create table columns
 	columns := []table.Column{
 		{Title: "Host", Width: 25},
-		{Title: "Status", Width: 10},
+		{Title: "Status", Width: 15},
 		{Title: "Sent", Width: 6},
 		{Title: "Recv", Width: 6},
 		{Title: "Loss%", Width: 7},
