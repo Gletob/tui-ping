@@ -1,10 +1,7 @@
 package main
 
 import (
-	"strings"
 	"testing"
-
-	"github.com/charmbracelet/lipgloss"
 )
 
 // TestStatusColumnWidth verifies that the Status column width is sufficient
@@ -43,17 +40,7 @@ func TestStatusStyling(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.status, func(t *testing.T) {
-			var styledStatus string
-			switch tt.status {
-			case "UP":
-				styledStatus = lipgloss.NewStyle().Foreground(lipgloss.Color("10")).Bold(true).Render("UP")
-			case "DOWN":
-				styledStatus = lipgloss.NewStyle().Foreground(lipgloss.Color("9")).Bold(true).Render("DOWN")
-			case "ERROR":
-				styledStatus = lipgloss.NewStyle().Foreground(lipgloss.Color("11")).Bold(true).Render("ERROR")
-			default:
-				styledStatus = tt.status
-			}
+			styledStatus := styleStatus(tt.status)
 
 			// Verify that the styled status contains the expected text
 			// Strip ANSI codes to check the actual content
@@ -71,20 +58,26 @@ func TestStatusStyling(t *testing.T) {
 	}
 }
 
-// stripAnsi removes ANSI escape codes from a string
+// stripAnsi removes ANSI escape codes from a string using a more robust method
 func stripAnsi(str string) string {
-	result := []rune{}
-	inEscape := false
-	for _, r := range str {
-		if r == '\x1b' {
-			inEscape = true
-		} else if inEscape {
-			if (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') {
-				inEscape = false
+	result := ""
+	i := 0
+	for i < len(str) {
+		if str[i] == '\x1b' && i+1 < len(str) && str[i+1] == '[' {
+			// Skip ESC [ and everything until we hit a letter
+			i += 2
+			for i < len(str) {
+				ch := str[i]
+				i++
+				// CSI sequences end with a letter (A-Z, a-z)
+				if (ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z') {
+					break
+				}
 			}
 		} else {
-			result = append(result, r)
+			result += string(str[i])
+			i++
 		}
 	}
-	return strings.TrimSpace(string(result))
+	return result
 }
