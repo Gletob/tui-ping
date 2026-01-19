@@ -17,7 +17,6 @@ import (
 const (
 	// Ping configuration constants
 	pingInterval      = time.Second      // How often to send pings
-	pingTimeout       = 10 * time.Second // Timeout for ping operations
 	downThreshold     = 3 * time.Second  // Time without response to mark as DOWN
 	tableUpdateRate   = time.Second      // How often to refresh the UI
 )
@@ -266,7 +265,6 @@ func pingUpdater(host string, program *tea.Program) {
 	pinger.SetPrivileged(true)
 	pinger.Count = -1
 	pinger.Interval = pingInterval
-	pinger.Timeout = pingTimeout
 	
 	ipaddr, err := net.ResolveIPAddr("ip", host)
 	if err != nil {
