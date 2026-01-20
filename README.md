@@ -1,6 +1,8 @@
 # tui-ping
 
 A vibe coded TUI (Terminal User Interface) ping application that monitors multiple hosts simultaneously.
+<img width="1463" height="277" alt="image" src="https://github.com/user-attachments/assets/8428103f-7b93-4cef-ba02-a64f819fca0c" />
+
 
 ## Features
 
