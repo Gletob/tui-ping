@@ -258,6 +258,18 @@ func (m model) View() string {
 
 // Background ping updater
 func pingUpdater(host string, program *tea.Program) {
+	// Suppress stderr output from the pro-bing library to prevent FATAL error messages
+	// from disrupting the TUI on unreachable hosts
+	stderrFile, err := os.Open(os.DevNull)
+	if err == nil {
+		oldStderr := os.Stderr
+		os.Stderr = stderrFile
+		defer func() {
+			os.Stderr = oldStderr
+			stderrFile.Close()
+		}()
+	}
+
 	pinger, err := probing.NewPinger(host)
 	if err != nil {
 		program.Send(pingUpdate{
